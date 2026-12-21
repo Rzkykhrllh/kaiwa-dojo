@@ -1,0 +1,10 @@
+{
+  "name": "kaiwa-dojo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Latihan kaiwa bahasa Jepang dengan AI. Suara Azure Neural, AI lewat Claude API.",
+  "type": "module",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" },
+  "dependencies": { "express": "^4.19.2" }
+}

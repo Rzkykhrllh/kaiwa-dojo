@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaiwa Dojo</title>
+<style>
+/* Plan: match Latihan N3 — warm paper with a faint lavender wash, white rounded cards, indigo accent, kanji icon tiles, soft status pills. Layout: header / scenario page or chat / floating composer. */
+:root{--bg:#f4f2ee;--wash:#ecebf6;--card:#ffffff;--ink:#1d1c23;--muted:#6c6a73;--line:#e6e3dc;--soft:#efece6;--btn:#4f46e5;--indigo:#4f46e5;--indigo-soft:#eef0fe;--green:#15803d;--green-soft:#e2f3e7;--amber:#b45309;--amber-soft:#fbefdc;--rose:#be123c;--rose-soft:#fde7ec;--violet:#6d28d9;--violet-soft:#f1eafe;--teal:#0f766e;--teal-soft:#dff2ef;--shadow:0 1px 2px rgba(25,20,40,.04),0 6px 18px rgba(25,20,40,.05);--font:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",system-ui,sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#131217;--wash:#1b1a2a;--card:#1c1b21;--ink:#ecebf1;--muted:#9d9ba7;--line:#2c2a33;--soft:#25242b;--btn:#5b54ea;--indigo:#9b98fa;--indigo-soft:#25244a;--green:#4ade80;--green-soft:#16301f;--amber:#fbbf24;--amber-soft:#382a10;--rose:#fb7185;--rose-soft:#3b1922;--violet:#c4b5fd;--violet-soft:#2a2244;--teal:#5eead4;--teal-soft:#113230;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#131217;--wash:#1b1a2a;--card:#1c1b21;--ink:#ecebf1;--muted:#9d9ba7;--line:#2c2a33;--soft:#25242b;--btn:#5b54ea;--indigo:#9b98fa;--indigo-soft:#25244a;--green:#4ade80;--green-soft:#16301f;--amber:#fbbf24;--amber-soft:#382a10;--rose:#fb7185;--rose-soft:#3b1922;--violet:#c4b5fd;--violet-soft:#2a2244;--teal:#5eead4;--teal-soft:#113230;--shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.25);color-scheme:dark}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 500px at 0% 0%,var(--wash),transparent 70%),var(--bg);color:var(--ink);font-family:var(--font);font-size:15px;line-height:1.6}
+button,select,textarea,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:2px solid var(--indigo);outline-offset:2px}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.app{display:flex;flex-direction:column;height:100%;max-width:960px;margin:0 auto;position:relative}
+.lbl{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin:0 0 8px}
+.note{font-size:12px;color:var(--muted)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}.brand>div{min-width:0}
+.logo{width:38px;height:38px;flex:none;border-radius:11px;display:grid;place-items:center;background:linear-gradient(135deg,#6d68f6,#4338ca);color:#fff;font-weight:700;font-size:18px;box-shadow:0 4px 12px rgba(79,70,229,.32)}
+.top h1{font-size:16px;font-weight:700;margin:0;line-height:1.25}
+.top h2{font-size:18px;font-weight:800;margin:0}
+.sub{margin:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbtns{display:flex;gap:6px;flex:none}
+.ibtn{height:38px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:600;box-shadow:0 1px 2px rgba(25,20,40,.04)}
+.ibtn:hover{border-color:var(--indigo);color:var(--indigo)}
+.ibtn[hidden]{display:none}
+.gear{width:38px;padding:0;display:grid;place-items:center}.gear svg{width:19px;height:19px}
+/* views + bottom nav */
+.views{flex:1;min-height:0;position:relative;display:flex;flex-direction:column}
+.tabbar{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;border-top:1px solid var(--line);background:var(--card);padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+.tab{border:0;background:none;display:grid;justify-items:center;gap:1px;padding:6px 0 5px;border-radius:12px;font-size:11px;font-weight:600;color:var(--muted);position:relative}
+.tab .ti{font-size:18px;line-height:1.2;font-weight:700}
+.tab:hover:not(:disabled){color:var(--ink)}
+.tab[aria-current="page"]{color:var(--indigo);background:var(--indigo-soft)}
+.tab:disabled{opacity:.4;cursor:default}
+.tab .badge{position:absolute;top:3px;left:calc(50% + 8px);min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--btn);color:#fff;font-size:10px;line-height:17px}
+.tab .badge[hidden]{display:none}
+.sheet{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:5}
+.sheet[hidden]{display:none}
+.sheet .body{flex:1;overflow-y:auto;padding:20px 16px 32px;display:grid;gap:22px;align-content:start}
+.sumrow{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border-radius:16px;padding:12px 16px;box-shadow:var(--shadow);flex-wrap:wrap}
+.sumrow span{font-size:13px;color:var(--muted)}
+.sumrow b{color:var(--ink);font-weight:600}
+
+/* scenario page */
+body.setup-open .log,body.setup-open .composer,body.setup-open .missions{display:none}
+.setup{flex:1;overflow-y:auto;padding:26px 16px 32px;display:grid;gap:22px;align-content:start}
+.setup[hidden]{display:none}
+.ph h2{font-size:28px;font-weight:800;margin:0;line-height:1.2;text-wrap:balance}
+.kj{color:var(--indigo)}
+.ph p{margin:6px 0 0;color:var(--muted);font-size:14px;max-width:62ch}
+.sc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.sc{display:grid;grid-template-columns:auto 1fr;gap:0 12px;align-items:center;text-align:left;background:var(--card);border:1.5px solid transparent;border-radius:16px;padding:14px;box-shadow:var(--shadow);min-width:0}
+.sc .ic{grid-row:span 2}
+.sc b{font-weight:700;font-size:15px;line-height:1.3}
+.sc .d{font-size:12px;color:var(--muted);line-height:1.4}
+.sc:hover{border-color:var(--line)}
+.sc[aria-pressed="true"]{border-color:var(--indigo);box-shadow:0 0 0 4px var(--indigo-soft),var(--shadow)}
+.ic{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:17px;flex:none}
+.c-indigo{background:var(--indigo-soft);color:var(--indigo)}.c-green{background:var(--green-soft);color:var(--green)}.c-rose{background:var(--rose-soft);color:var(--rose)}.c-amber{background:var(--amber-soft);color:var(--amber)}.c-violet{background:var(--violet-soft);color:var(--violet)}.c-teal{background:var(--teal-soft);color:var(--teal)}.c-gray{background:var(--soft);color:var(--muted)}
+.custom{background:var(--card);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+.custom[hidden]{display:none}
+.custom textarea{width:100%;min-height:64px;border:1px solid transparent;border-radius:10px;padding:9px 12px;background:var(--soft);resize:vertical}
+.panel{background:var(--card);border-radius:16px;padding:4px 20px;box-shadow:var(--shadow)}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;padding:14px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.srow:last-child{border-bottom:0}
+.srow .t{display:grid;min-width:0}.srow .t b{font-size:14px;font-weight:600}.srow .t small{font-size:12px;color:var(--muted)}
+.seg{display:inline-flex;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:600;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(25,20,40,.1)}
+.voicebox{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.voicebox select{border:1px solid var(--line);border-radius:10px;padding:7px 10px;background:var(--card);color:var(--ink);max-width:240px}
+.toggles{display:flex;flex-wrap:wrap;gap:8px}
+.tog{display:flex;align-items:center;gap:7px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;font-size:13px;font-weight:500;cursor:pointer}
+.tog input{accent-color:var(--btn);margin:0}
+.tog:has(input:checked){border-color:var(--indigo);background:var(--indigo-soft);color:var(--indigo)}
+.go{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.primary{background:var(--btn);color:#fff;border:0;border-radius:10px;padding:11px 22px;font-weight:600;font-size:14px;box-shadow:0 4px 12px rgba(79,70,229,.28)}
+.primary:disabled{opacity:.5;cursor:default}
+.second{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px}
+.second[hidden]{display:none}
+
+/* missions */
+.missions{margin:12px 16px 0;background:var(--card);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);display:flex;gap:6px;flex-wrap:wrap;align-items:center;font-size:12px}
+.missions[hidden]{display:none}
+.missions .lbl{margin:0 6px 0 0}
+.mi{display:flex;align-items:center;gap:6px;background:var(--soft);color:var(--muted);border-radius:999px;padding:3px 11px 3px 5px;font-weight:500}
+.mi i{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);flex:none;display:grid;place-items:center;font-style:normal;font-size:10px;line-height:1}
+.mi.done{background:var(--green-soft);color:var(--green)}.mi.done i{background:var(--green);border-color:var(--green);color:var(--card)}
+.mi.done i::before{content:"✓"}
+
+/* chat */
+.log{flex:1;overflow-y:auto;padding:20px 16px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.tag{align-self:center;font-size:12px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:3px 12px;text-align:center}
+.tag.win{background:var(--green-soft);color:var(--green);border-color:transparent;font-weight:600}
+.msg{max-width:86%;display:grid;gap:6px;min-width:0}
+.msg.ai{align-self:flex-start}.msg.me{align-self:flex-end;justify-items:end}
+.who{font-size:12px;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:6px}
+.bubble{border-radius:16px;padding:12px 16px;overflow-wrap:anywhere}
+.ai .bubble{background:var(--card);box-shadow:var(--shadow);border-top-left-radius:6px}
+.me .bubble{background:var(--btn);color:#fff;border-top-right-radius:6px;box-shadow:0 4px 12px rgba(79,70,229,.2)}
+.jp{font-size:18px;line-height:1.75}.ai .jp{line-height:2.1}
+rt{font-size:10px;color:var(--muted);visibility:hidden;letter-spacing:0}
+.msg.r rt{visibility:visible}
+.reading,.tr{font-size:13px;color:var(--muted);display:none;margin-top:6px}
+.tr{border-top:1px solid var(--line);padding-top:6px}
+.msg.r .reading,.msg.t .tr{display:block}
+.msg.hid .jp{filter:blur(7px);cursor:pointer;user-select:none}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:3px 10px;font-size:12px;font-weight:600;color:var(--muted)}
+.chip:hover:not(:disabled){color:var(--indigo);border-color:var(--indigo)}
+.chip:disabled{opacity:.45;cursor:default}
+.chip[aria-pressed="true"]{color:var(--indigo);border-color:transparent;background:var(--indigo-soft)}
+.chip.strong{color:var(--indigo);background:var(--indigo-soft);border-color:transparent}
+.speak{display:none}.has-tts .speak{display:inline-block}
+.card{width:100%;text-align:left;background:var(--card);border-radius:14px;padding:12px 14px;font-size:14px;display:grid;gap:6px;box-shadow:var(--shadow)}
+.pill{justify-self:start;font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--rose-soft);color:var(--rose)}
+.good .pill{background:var(--green-soft);color:var(--green)}.meh .pill{background:var(--amber-soft);color:var(--amber)}
+.fix .nat,.meant .nat{font-size:17px;font-weight:500}
+.card ul{margin:0;padding-left:18px;color:var(--muted);display:grid;gap:3px}
+.row2{display:flex;gap:6px;flex-wrap:wrap}
+.explain dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:3px 12px}
+.explain dt{font-size:15px;font-weight:500}.explain dd{margin:0;color:var(--muted)}
+.explain h4{margin:2px 0 0;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.teacher{align-self:stretch;background:var(--indigo-soft);box-shadow:none}
+.teacher .q{font-size:12px;font-weight:600;color:var(--indigo)}
+.teacher .ex{font-size:17px}
+.meant textarea{width:100%;min-height:60px;border:1px solid transparent;border-radius:10px;padding:8px 12px;background:var(--soft);resize:vertical}
+.typing{align-self:flex-start;color:var(--muted);font-size:13px;padding:7px 14px;background:var(--card);border-radius:999px;box-shadow:var(--shadow)}
+.sys{align-self:center;max-width:92%;font-size:13px;background:var(--amber-soft);color:var(--amber);border-radius:12px;padding:10px 14px;text-align:center;display:grid;gap:8px;justify-items:center}
+.report{align-self:stretch;background:var(--card);border-radius:16px;padding:18px 20px;box-shadow:var(--shadow);display:grid;gap:12px;font-size:14px}
+.report h2{font-size:20px;font-weight:800;margin:0}
+.report h3{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:0;color:var(--muted)}
+.report p{margin:0}
+.report ul{margin:0;padding-left:18px;display:grid;gap:8px}
+.pair{display:grid;gap:1px}.pair s{color:var(--rose)}.pair .better{color:var(--green);font-size:16px;font-weight:500}
+.scores{display:grid;grid-template-columns:auto 1fr auto;gap:6px 12px;align-items:center;font-size:13px}
+.bar{height:8px;border-radius:4px;background:var(--soft);overflow:hidden}
+.bar span{display:block;height:100%;background:var(--btn);border-radius:4px}
+.scores b{font-variant-numeric:tabular-nums;font-weight:600}
+
+/* composer */
+.composer{margin:0 16px 12px;background:var(--card);border-radius:18px;padding:12px;box-shadow:0 1px 2px rgba(25,20,40,.05),0 10px 30px rgba(25,20,40,.08);display:grid;gap:10px}
+.hintbar{font-size:14px;background:var(--indigo-soft);border-radius:12px;padding:10px 12px;display:grid;gap:8px;max-height:42vh;overflow-y:auto}
+.hintbar[hidden]{display:none}
+.hintbar .lbl{color:var(--indigo);margin:0}
+.opt{display:grid;gap:1px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.opt:last-child{border-bottom:0;padding-bottom:0}
+.opt .o-jp{font-size:17px;font-weight:500}.opt .o-s{font-size:12px;color:var(--muted)}
+.opt .row2{margin-top:4px}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row textarea{flex:1;min-width:0;resize:none;border:1px solid transparent;border-radius:12px;padding:10px 14px;background:var(--soft);min-height:46px;max-height:140px;font-size:17px}
+.row textarea:focus{border-color:var(--indigo);outline:none}
+.asking .row textarea{background:var(--indigo-soft)}
+.icon{flex:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.icon svg{width:20px;height:20px}
+.icon.send{background:var(--btn);border-color:var(--btn);color:#fff;box-shadow:0 4px 12px rgba(79,70,229,.28)}
+.icon:disabled{opacity:.45;cursor:default}
+.mic{display:none}.has-mic .mic{display:grid}
+.mic.on{background:var(--rose);border-color:var(--rose);color:#fff}
+.actions{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.actions .sp{flex:1}
+.kbd{font-size:11px;color:var(--muted)}
+.talk{width:100%;min-height:56px;border-radius:14px;border:0;background:var(--btn);color:#fff;font-weight:600;display:flex;align-items:center;justify-content:center;gap:10px;padding:8px 18px;font-size:16px;box-shadow:0 4px 14px rgba(79,70,229,.3)}
+.talk[hidden]{display:none}
+.talk svg{width:22px;height:22px;flex:none}
+.talk.on{background:var(--rose);box-shadow:0 4px 14px rgba(190,18,60,.3)}
+.talk:disabled{opacity:.5;cursor:default}
+.talk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.tip{font-size:12px;color:var(--muted);background:var(--soft);border-radius:10px;padding:8px 12px;margin:0}
+.tip[hidden]{display:none}
+.voice-on .row textarea{min-height:40px;font-size:15px}
+
+/* notes */
+.notes{position:absolute;inset:0;background:var(--bg);display:flex;flex-direction:column;z-index:5}
+.notes[hidden]{display:none}
+.nlist{flex:1;overflow-y:auto;padding:20px 16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;align-content:start}
+.nitem{background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);display:grid;grid-template-columns:1fr auto;gap:3px 10px}
+.nitem .j{font-size:18px;font-weight:600;grid-column:1}.nitem .s,.nitem .n{font-size:12px;color:var(--muted);grid-column:1}
+.nitem .k{justify-self:start;font-size:11px;font-weight:700;color:var(--indigo);background:var(--indigo-soft);border-radius:6px;padding:1px 7px;grid-column:1}
+.nitem button{grid-column:2;grid-row:1/span 4;align-self:start}
+.empty{color:var(--muted);font-size:14px;text-align:center;padding:24px;grid-column:1/-1}
+
+@media (max-width:520px){.kbd{display:none}.sc-grid{grid-template-columns:1fr 1fr}.sc{grid-template-columns:1fr;gap:6px}.sc .ic{grid-row:auto}.ph h2{font-size:24px}.ibtn{padding:0 10px}.sub{display:none}}
+</style>
+</head>
+<body class="setup-open">
+<div class="app">
+
+<header class="top">
+  <div class="brand"><span class="logo">会</span><div><h1>Kaiwa Dojo</h1><p class="sub" id="sub">kaiwa · roleplay · koreksi</p></div></div>
+  <div class="topbtns">
+    <button id="restartTop" class="ibtn" type="button" hidden>Ulang</button>
+    <button id="gearBtn" class="ibtn gear" type="button" aria-label="Pengaturan" title="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+</header>
+
+<div class="views">
+<section class="setup" id="setup">
+  <div class="ph">
+    <h2><span class="kj">会話</span> · Kaiwa</h2>
+    <p>Pilih situasi, atur level, terus ngobrol. AI jadi lawan bicaramu, ngoreksi kalimatmu, dan ngasih nilai di akhir.</p>
+  </div>
+  <div>
+    <p class="lbl">Situasi</p>
+    <div class="sc-grid" id="scGrid">
+      <button type="button" class="sc" data-id="konbini" aria-pressed="true"><span class="ic c-green">店</span><b>コンビニ</b><span class="d">Bayar di kasir · 3 misi</span></button>
+      <button type="button" class="sc" data-id="izakaya" aria-pressed="false"><span class="ic c-amber">酒</span><b>居酒屋</b><span class="d">Pesan makan &amp; minum · 4 misi</span></button>
+      <button type="button" class="sc" data-id="denwa" aria-pressed="false"><span class="ic c-indigo">電</span><b>電話で予約</b><span class="d">Reservasi lewat telepon · 3 misi</span></button>
+      <button type="button" class="sc" data-id="michi" aria-pressed="false"><span class="ic c-teal">道</span><b>道を聞く</b><span class="d">Tanya jalan · 4 misi</span></button>
+      <button type="button" class="sc" data-id="koban" aria-pressed="false"><span class="ic c-gray">警</span><b>交番</b><span class="d">Lapor barang hilang · 3 misi</span></button>
+      <button type="button" class="sc" data-id="baito" aria-pressed="false"><span class="ic c-violet">面</span><b>バイト面接</b><span class="d">Wawancara part-time · 4 misi</span></button>
+      <button type="button" class="sc" data-id="doryo" aria-pressed="false"><span class="ic c-indigo">職</span><b>同僚と雑談</b><span class="d">Ngobrol sama rekan kerja · 3 misi</span></button>
+      <button type="button" class="sc" data-id="byoin" aria-pressed="false"><span class="ic c-rose">病</span><b>病院の受付</b><span class="d">Daftar di klinik · 3 misi</span></button>
+      <button type="button" class="sc" data-id="fudosan" aria-pressed="false"><span class="ic c-amber">家</span><b>不動産屋</b><span class="d">Cari apartemen · 4 misi</span></button>
+      <button type="button" class="sc" data-id="tomodachi" aria-pressed="false"><span class="ic c-green">友</span><b>友達と話す</b><span class="d">Ngobrol bebas</span></button>
+      <button type="button" class="sc" data-id="custom" aria-pressed="false"><span class="ic c-violet">自</span><b>自分で決める</b><span class="d">Topik atau situasi sendiri</span></button>
+    </div>
+  </div>
+  <div class="custom" id="customWrap" hidden>
+    <label class="lbl" for="customSc">Situasi atau topik kamu</label>
+    <textarea id="customSc" placeholder="Contoh: ngobrolin anime musim ini sama teman kampus"></textarea>
+  </div>
+  <div class="sumrow"><span id="sumText">Level <b>N3</b></span><button type="button" class="ibtn" id="sumEdit">Ubah pengaturan</button></div>
+  <div class="go">
+    <button type="button" class="primary" id="startBtn">Mulai ngobrol →</button>
+    <button type="button" class="second" id="exitBtn" hidden>Keluar ke awal</button>
+    <span class="note" id="startNote">Mulai baru akan mengganti percakapan yang sekarang.</span>
+  </div>
+</section>
+
+<div class="missions" id="missions" hidden></div>
+
+<main class="log" id="log" aria-live="polite">
+  <div class="tag">Contoh percakapan · pilih situasi lalu tekan Mulai</div>
+  <div class="msg ai r">
+    <div class="who">店員</div>
+    <div class="bubble"><div class="jp">いらっしゃいませ。お<ruby>弁当<rt>べんとう</rt></ruby>、<ruby>温<rt>あたた</rt></ruby>めますか？</div><div class="tr">Selamat datang. Bentonya mau dihangatkan?</div></div>
+  </div>
+  <div class="msg me">
+    <div class="bubble"><div class="jp">はい、温めてください。それと、袋をいりません。</div></div>
+    <div class="card fix meh"><span class="pill">Kurang natural</span><div class="nat">はい、温めてください。あと、袋は大丈夫です。</div><ul><li>要る (perlu) tidak pakai を. Yang benar 「袋は要りません」, tapi di kasir orang biasanya bilang 「袋は大丈夫です」.</li><li>「それと」 benar, tapi 「あと」 lebih santai dan lebih sering dipakai.</li></ul></div>
+  </div>
+  <div class="msg ai r">
+    <div class="who">店員</div>
+    <div class="bubble"><div class="jp">かしこまりました。ポイントカードはお<ruby>持<rt>も</rt></ruby>ちですか？</div><div class="tr">Baik. Punya kartu poin?</div></div>
+  </div>
+</main>
+
+<footer class="composer" id="composer">
+  <div class="hintbar" id="hintbar" hidden></div>
+  <button type="button" class="talk" id="talkBtn" hidden disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="talkLbl">Tap buat ngomong</span></button>
+  <p class="tip" id="talkTip" hidden>Mic cuma jalan di Chrome, Edge, atau Safari. Di HP: ganti keyboard ke bahasa Jepang, tekan ikon mic di keyboard, terus kirim.</p>
+  <div class="actions">
+    <button type="button" class="chip strong" id="hintBtn" aria-pressed="false" disabled>Bantu jawab</button>
+    <button type="button" class="chip" id="convBtn" disabled>Indo → Jepang</button>
+    <button type="button" class="chip" id="askBtn" aria-pressed="false" disabled>Tanya guru</button>
+    <button type="button" class="chip" id="undoBtn" disabled>Batalkan giliran</button>
+    <button type="button" class="chip" id="endBtn" disabled>Selesai &amp; nilai</button>
+    <span class="sp"></span>
+    <span class="kbd">Ctrl/⌘ + Enter untuk kirim</span>
+  </div>
+  <div class="row">
+    <button type="button" class="icon mic" id="micBtn" aria-label="Bicara (dikte)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <label for="input" class="sr">Pesan kamu</label>
+    <textarea id="input" rows="1" placeholder="Tekan Mulai dulu, lalu jawab dalam bahasa Jepang" disabled></textarea>
+    <button type="button" class="icon send" id="sendBtn" aria-label="Kirim" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>
+  </div>
+</footer>
+
+<section class="notes sheet" id="notes" hidden aria-label="Catatan tersimpan">
+  <header class="top">
+    <h2>Catatan</h2>
+    <div class="topbtns"><button type="button" class="ibtn" id="copyNotes">Salin semua</button><button type="button" class="ibtn" id="closeNotes">Tutup</button></div>
+  </header>
+  <div class="nlist" id="nlist"><p class="empty">Belum ada catatan. Tekan "Simpan" di koreksi, penjelasan, atau hasil latihan.</p></div>
+</section>
+
+<section class="sheet" id="settings" hidden aria-label="Pengaturan">
+  <header class="top">
+    <h2>Pengaturan</h2>
+    <div class="topbtns"><button type="button" class="ibtn" id="closeSettings">Selesai</button></div>
+  </header>
+  <div class="body">
+  <div>
+    <p class="lbl">Latihan &amp; suara</p>
+    <div class="panel">
+      <div class="srow"><div class="t"><b>Level</b><small>Grammar dan kosakata AI ngikutin ini</small></div>
+        <div class="seg" data-for="level"><button type="button" data-v="N5-N4">N5–N4</button><button type="button" data-v="N3" aria-pressed="true">N3</button><button type="button" data-v="N2">N2</button><button type="button" data-v="N1">N1</button></div>
+        <select id="level" class="sr" aria-label="Level"><option value="N5-N4">N5–N4</option><option value="N3" selected>N3</option><option value="N2">N2</option><option value="N1">N1</option></select></div>
+      <div class="srow"><div class="t"><b>Gaya bahasa</b><small>です・ます atau タメ口</small></div>
+        <div class="seg" data-for="style"><button type="button" data-v="auto" aria-pressed="true">Sesuai situasi</button><button type="button" data-v="polite">Sopan</button><button type="button" data-v="casual">Santai</button></div>
+        <select id="style" class="sr" aria-label="Gaya bahasa"><option value="auto" selected>Sesuai situasi</option><option value="polite">Sopan</option><option value="casual">Santai</option></select></div>
+      <div class="srow"><div class="t"><b>Koreksi</b><small>Langsung tiap kalimat, atau dikumpulin di akhir</small></div>
+        <div class="seg" data-for="mode"><button type="button" data-v="turn" aria-pressed="true">Tiap kalimat</button><button type="button" data-v="end">Di akhir</button></div>
+        <select id="mode" class="sr" aria-label="Koreksi"><option value="turn" selected>Tiap kalimat</option><option value="end">Di akhir</option></select></div>
+      <div class="srow"><div class="t"><b>Suara</b><small>Suara yang ngebacain balasan AI · <span id="audioStatus">Memuat…</span></small></div>
+        <div class="voicebox"><label class="sr" for="voice">Suara</label><select id="voice"><option value="">Memuat suara…</option></select><button type="button" class="chip speak" id="tryVoice">Coba</button></div></div>
+      <div class="srow"><div class="t"><b>Kecepatan suara</b><small>Pelan enak buat latihan dengar</small></div>
+        <div class="seg" data-for="rate"><button type="button" data-v="1">Normal</button><button type="button" data-v="0.85" aria-pressed="true">Agak pelan</button><button type="button" data-v="0.7">Pelan</button></div>
+        <select id="rate" class="sr" aria-label="Kecepatan suara"><option value="1">Normal</option><option value="0.85" selected>Agak pelan</option><option value="0.7">Pelan</option></select></div>
+    </div>
+  </div>
+  <div>
+    <p class="lbl">Tampilan &amp; cara latihan</p>
+  <div class="toggles">
+    <label class="tog" for="voiceMode"><input type="checkbox" id="voiceMode"> Mode ngomong</label>
+    <label class="tog" for="hideText"><input type="checkbox" id="hideText"> Sembunyikan teks AI</label>
+    <label class="tog" for="autoSpeak"><input type="checkbox" id="autoSpeak"> Bacakan otomatis</label>
+    <label class="tog" for="showReading"><input type="checkbox" id="showReading" checked> Furigana</label>
+    <label class="tog" for="showTr"><input type="checkbox" id="showTr"> Tampilkan arti</label>
+  </div>
+  </div>
+    <p class="note">Perubahan langsung dipakai, juga di tengah percakapan.</p>
+  </div>
+</section>
+</div>
+
+<nav class="tabbar" aria-label="Navigasi">
+  <button type="button" class="tab" data-view="setup"><span class="ti">場</span>Situasi</button>
+  <button type="button" class="tab" data-view="chat"><span class="ti">話</span>Ngobrol</button>
+  <button type="button" class="tab" data-view="notes"><span class="ti">帳</span>Catatan<span class="badge" id="notesBadge" hidden></span></button>
+  <button type="button" class="tab" data-view="settings"><span class="ti">設</span>Atur</button>
+</nav>
+
+</div>
+
+<script src="shim.js"></script>
+<script>
+const SC = {
+  konbini:{t:"コンビニ",name:"店員",role:"kasir (店員) di konbini",desc:"Pelajar sedang bayar di kasir konbini. Pakai ungkapan kasir yang khas: menghangatkan bento, kantong plastik, kartu poin, cara bayar, struk.",m:["Jawab soal menghangatkan bento","Jawab soal kantong plastik","Pilih cara bayar"]},
+  izakaya:{t:"居酒屋",name:"店員",role:"pelayan (店員) di izakaya",desc:"Pelajar datang ke izakaya. Tanyakan jumlah orang, minuman pertama, rekomendasi menu, tambah pesanan, lalu bayar.",m:["Sebut jumlah orang","Pesan minuman pertama","Tanya rekomendasi menu","Minta bon (お会計)"]},
+  denwa:{t:"電話で予約",name:"店員",role:"staf restoran yang menerima telepon reservasi",desc:"Pelajar menelepon restoran untuk reservasi. Pakai bahasa telepon yang sopan (お電話ありがとうございます, 少々お待ちください). Tanyakan tanggal, jam, jumlah orang, nama, nomor telepon, lalu konfirmasi ulang.",m:["Sebut tanggal, jam, dan jumlah orang","Sebut nama dan nomor telepon","Konfirmasi ulang isi reservasi"]},
+  michi:{t:"道を聞く",name:"通行人",role:"orang yang lewat (通行人) di dekat stasiun",desc:"Pelajar bertanya jalan. Jelaskan arah dengan kata seperti まっすぐ, 角, 信号, 曲がる, 〜目. Kadang tanya balik untuk memastikan tujuannya.",m:["Sapa dan minta tolong dengan sopan","Tanya arah ke tujuan","Konfirmasi ulang arahnya","Ucapkan terima kasih"]},
+  koban:{t:"交番",name:"警察官",role:"polisi (警察官) di koban",desc:"Pelajar datang ke koban untuk melapor barang hilang. Tanyakan barang apa, ciri-cirinya, kapan dan di mana terakhir terlihat, lalu data kontak.",m:["Jelaskan barang yang hilang dan cirinya","Sebut kapan dan di mana","Kasih data kontak"]},
+  baito:{t:"バイト面接",name:"店長",role:"manajer toko (店長) yang mewawancarai pelamar baito",desc:"Wawancara kerja part-time. Tanya perkenalan diri, alasan melamar, pengalaman, jadwal yang bisa, dan pertanyaan dari pelamar.",m:["Perkenalkan diri","Jelaskan alasan melamar","Sebut jadwal yang bisa","Ajukan satu pertanyaan ke manajer"]},
+  doryo:{t:"同僚と雑談",name:"同僚",role:"rekan kerja (同僚) yang ramah, sedang istirahat makan siang",desc:"Ngobrol santai saat istirahat: akhir pekan, makanan, kerjaan, rencana liburan. Bereaksi alami dengan あいづち.",m:["Cerita soal akhir pekan","Tanya balik ke rekan","Pakai minimal satu あいづち"]},
+  byoin:{t:"病院の受付",name:"受付",role:"petugas resepsionis (受付) di klinik",desc:"Pelajar datang ke klinik. Tanyakan apakah pertama kali, kartu asuransi, mengisi 問診票, gejala singkat, lalu minta menunggu.",m:["Bilang ini kunjungan pertama","Jelaskan gejala","Tanya berapa lama menunggu"]},
+  fudosan:{t:"不動産屋",name:"担当者",role:"agen properti (不動産屋の担当者)",desc:"Pelajar mencari apartemen. Tanyakan budget sewa, area dan stasiun, tata ruang (1K, 1LDK), jarak jalan kaki, 敷金・礼金, dan tawarkan jadwal 内見.",m:["Sebut budget sewa","Sebut area atau stasiun","Tanya soal 敷金・礼金","Atur jadwal 内見"]},
+  tomodachi:{t:"友達と話す",name:"友達",role:"teman orang Jepang seumuran",desc:"Ngobrol bebas sebagai teman. Tanya kabar, hobi, kejadian terbaru. Pakai bahasa santai sehari-hari. Ikuti kalau pelajar ganti topik.",m:[]},
+  custom:{t:"自分で決める",name:"相手",role:"lawan bicara yang sesuai situasi atau topik",desc:"",m:[]}
+};
+const STYLE = {auto:"Sesuaikan dengan situasi (sopan untuk pelayan/petugas, santai untuk teman).",polite:"Selalu sopan, bentuk です・ます.",casual:"Santai, bentuk biasa (タメ口)."};
+const KEY = "kaiwa-dojo-v1", NKEY = "kaiwa-dojo-notes-v1";
+const $ = id => document.getElementById(id);
+const log = $("log"), input = $("input"), sendBtn = $("sendBtn"), hintBtn = $("hintBtn"), endBtn = $("endBtn"), askBtn = $("askBtn"), undoBtn = $("undoBtn");
+const EXAMPLE_HTML = log.innerHTML;
+const KANJI =/[一-鿿㐀-䶿々]/;
+
+let st = {sc:"konbini", custom:"", level:"N3", style:"auto", mode:"turn", rate:"0.85", voice:"", showReading:true, showTr:false, autoSpeak:false, history:[], hint:null, started:false, done:[]};
+let notes = [];
+let busy = false, asking = false, sample = null, tts = null, dict = null;
+
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+function saveNotes(){ try{ localStorage.setItem(NKEY, JSON.stringify(notes)); }catch(e){} }
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)||"null"); if(s && typeof s==="object") Object.assign(st, s); }catch(e){}
+  try{ const n = JSON.parse(localStorage.getItem(NKEY)||"[]"); if(Array.isArray(n)) notes = n; }catch(e){}
+  if(!SC[st.sc]) st.sc = "konbini"; if(!Array.isArray(st.done)) st.done = [];
+}
+
+const use = n => (window.claude && typeof window.claude.use==="function") ? window.claude.use(n).catch(()=>null) : Promise.resolve(null);
+const sampleP = use("sample").then(s => (sample = s));
+use("tts").then(t => { tts = t; fillVoices();
+  if(t){ setAudioStatus("Suara siap");
+    try{ t.onState(({state, reason}) => {
+      if(state === "speaking"){ setAudioStatus("Suara lagi bicara"); }
+      else if(state === "idle"){ lastTtsReason = reason || ""; setAudioStatus("Suara selesai" + (reason && reason !== "completed" ? " (" + reason + ")" : "")); }
+    }); }catch(e){}
+  } else setAudioStatus(jaVoices().length ? "Suara gak tersedia, pakai suara perangkat" : "Suara tidak tersedia di tampilan ini");
+});
+const SYN = ("speechSynthesis" in window) ? window.speechSynthesis : null;
+const FEMALE = /kyoko|haruka|nanami|ayumi|sayaka|o-?ren|mizuki|shiori|aoi|google\s*日本語|female|女性/i;
+const CLAUDE_VOICES = [["nanami","Nanami (cewek, gratis)"],["nanamihd","Nanami HD (cewek, berbayar)"],["aoi","Aoi (cewek)"],["mayu","Mayu (cewek)"],["shiori","Shiori (cewek)"]];
+function jaVoices(){ try{ return SYN ? SYN.getVoices().filter(v => /^ja/i.test(v.lang)) : []; }catch(e){ return []; } }
+function fillVoices(){
+  const sel = $("voice"), bv = jaVoices();
+  sel.textContent = "";
+  if(tts){
+    const g = el("optgroup"); g.label = "Suara Azure (disarankan)";
+    CLAUDE_VOICES.forEach(([id, n]) => { const o = el("option", null, "Azure " + n); o.value = "c:" + id; g.append(o); });
+    sel.append(g);
+  }
+  if(bv.length){
+    const g = el("optgroup"); g.label = "Suara perangkat (kadang gak bunyi di artifact)";
+    bv.sort((a,b) => (FEMALE.test(b.name) - FEMALE.test(a.name)))
+      .forEach(v => { const o = el("option", null, v.name.replace(/\s*\(.*\)$/,"") + (FEMALE.test(v.name) ? " (cewek)" : "")); o.value = "b:" + v.name; g.append(o); });
+    sel.append(g);
+  }
+  const any = bv.length || tts;
+  document.body.classList.toggle("has-tts", !!any);
+  if(!any){ const o = el("option", null, "Suara tidak tersedia"); o.value = ""; sel.append(o); setAudioStatus("Suara tidak tersedia di tampilan ini"); return; }
+  if(tts && !st.voiceV2){ st.voiceV2 = true; if(!String(st.voice).startsWith("c:")) st.voice = "c:nanami"; save(); }
+  const values = [...sel.querySelectorAll("option")].map(o => o.value);
+  if(!values.includes(st.voice)) st.voice = tts ? "c:nanami" : "b:" + bv[0].name;
+  sel.value = st.voice;
+  if(typeof updateSummary === 'function' && $("sumText")) updateSummary();
+}
+let playingBtn = null;
+function setAudioStatus(t){ const s = $("audioStatus"); if(s) s.textContent = t; }
+function markPlaying(on){
+  if(on){
+    const a = document.activeElement;
+    if(a && a.classList && a.classList.contains("chip") && /^(Dengar|Coba)/.test(a.textContent)){ playingBtn = {b:a, t:a.textContent}; a.textContent = "Memutar…"; }
+  } else if(playingBtn){ playingBtn.b.textContent = playingBtn.t; playingBtn = null; }
+}
+
+if(SYN){ try{ SYN.addEventListener("voiceschanged", fillVoices); }catch(e){} }
+let listening = false, pendingSend = false, micCheck = false;
+use("dictation").then(d => { dict = d; applyVoiceMode(); if(!d) return; document.body.classList.add("has-mic");
+  d.onFinal(({text}) => { input.value = (input.value + text).trimStart(); autosize(); });
+  d.onPartial(({text}) => { if(listening && text) $("talkLbl").textContent = text; });
+  d.onState(({state}) => {
+    listening = state==="listening";
+    $("micBtn").classList.toggle("on", listening); $("talkBtn").classList.toggle("on", listening);
+    $("talkLbl").textContent = listening ? "Lagi dengerin… tap buat kirim" : "Tap buat ngomong";
+    if(!listening && pendingSend){ pendingSend = false; setTimeout(afterDictation, 50); }
+    else if(!listening && micCheck){ micCheck = false; setTimeout(() => { const v = input.value.trim(); if(v && !asking && jpRatio(v) < 0.3) showRepair(v); }, 50); }
+  });
+});
+function applyVoiceMode(){
+  const on = !!st.voiceMode;
+  $("composer").classList.toggle("voice-on", on);
+  $("talkBtn").hidden = !(on && dict);
+  $("talkTip").hidden = !(on && !dict);
+}
+function stopAudio(){ try{ if(SYN) SYN.cancel(); }catch(e){} try{ if(tts) tts.stop(); }catch(e){} }
+
+function el(tag, cls, text){ const e = document.createElement(tag); if(cls) e.className = cls; if(text!=null) e.textContent = text; return e; }
+function btn(label, fn, cls){ const b = el("button", "chip" + (cls ? " "+cls : ""), label); b.type = "button"; b.onclick = fn; return b; }
+function scroll(){ log.scrollTop = log.scrollHeight; }
+function scName(){ return (SC[st.sc] || SC.custom).name; }
+function scTitle(){ return st.sc==="custom" ? (st.custom.trim() || "Situasi sendiri") : SC[st.sc].t; }
+function missions(){ return st.sc==="custom" ? [] : (SC[st.sc].m || []); }
+const KD = "〇一二三四五六七八九";
+function k4(n){
+  let s = "";
+  [[1000,"千"],[100,"百"],[10,"十"]].forEach(([u,c]) => { const d = Math.floor(n/u); n %= u; if(d) s += (d===1 ? "" : KD[d]) + c; });
+  if(n) s += KD[n];
+  return s;
+}
+function numKanji(n){
+  if(n === 0) return "ゼロ";
+  let s = "";
+  [[1e12,"兆"],[1e8,"億"],[1e4,"万"]].forEach(([u,c]) => { const d = Math.floor(n/u); n %= u; if(d) s += k4(d) + c; });
+  return s + (n ? k4(n) : "");
+}
+function toJaSpeech(text){
+  let t = String(text || "").replace(/[０-９]/g, d => String.fromCharCode(d.charCodeAt(0) - 0xFEE0));
+  t = t.replace(/(\d{1,2}):(\d{2})/g, (_, h, m) => numKanji(+h) + "時" + (+m ? numKanji(+m) + "分" : ""));
+  t = t.replace(/[¥￥]\s?([\d,]+)/g, (_, d) => d + "円");
+  t = t.replace(/(\d),(?=\d{3})/g, "$1");
+  t = t.replace(/(\d+)\.(\d+)/g, (_, a, b) => numKanji(+a) + "点" + [...b].map(x => KD[+x]).join(""));
+  t = t.replace(/(\d+)\s*[%％]/g, (_, d) => numKanji(+d) + "パーセント");
+  t = t.replace(/\d+/g, d => d.length > 13 ? [...d].map(x => KD[+x]).join("") : numKanji(+d));
+  return t;
+}
+function speechOf(m){
+  const seg = Array.isArray(m.seg) ? m.seg : null;
+  const ok = seg && seg.map(s => String(s && s.t || "")).join("").replace(/\s/g,"") === String(m.jp).replace(/\s/g,"");
+  return m.jp; /* kanji text reads more naturally than all-kana */
+}
+const audioWarned = {};
+function audioNote(code){
+  const k = code || "x"; if(audioWarned[k]) return; audioWarned[k] = true;
+  const msg = code==="not_granted" ? "Suara lagi dimatikan buat kamu. Nyalain lagi di izin suara Claude, terus tekan Dengar."
+    : code==="busy" ? "Suara gak bisa diputar selagi mic nyala. Matiin mic dulu, terus tekan Dengar."
+    : code==="rate_limited" ? "Suara lagi dibatasi sebentar. Tunggu sebentar, terus tekan Dengar lagi."
+    : code==="none" ? "Suara gak tersedia di tampilan ini. Buka Kaiwa Dojo sebagai artifact di claude.ai."
+    : "Suara gagal diputar" + (code ? " (" + code + ")" : "") + ". Tekan Dengar lagi, atau ganti suara di Atur.";
+  sysMsg(msg);
+}
+let lastTtsReason = "", speakSeq = 0;
+async function claudeSpeak(text, voiceId){
+  if(!tts){ audioNote("none"); return; }
+  const my = ++speakSeq;
+  const rate = Number(st.rate) || 1;
+  const lines = String(text).split(/(?<=[。！？!?])/).map(s => s.trim()).filter(Boolean);
+  const attempts = [
+    ["per kalimat", () => tts.speak((lines.length ? lines : [text]).map(s => voiceId ? {text:s, language:"ja", voice:voiceId, rate} : {text:s, language:"ja", rate}))],
+    ["tanpa tanda bahasa", () => tts.speak(text, voiceId ? {voice:voiceId, rate} : {rate})],
+    ["polos", () => tts.speak(text)]
+  ];
+  const minMs = Math.min(1500, 250 + text.length * 40);
+  const log = [];
+  markPlaying(true);
+  for(const [name, run] of attempts){
+    if(my !== speakSeq) return;
+    lastTtsReason = ""; const t0 = Date.now();
+    setAudioStatus("Suara: coba " + name + "…");
+    try{ await run(); }
+    catch(e){
+      const c = (e && e.code) || "error";
+      if(c === "viewer_stopped" || my !== speakSeq){ markPlaying(false); return; }
+      log.push(name + ": gagal " + c); continue;
+    }
+    const ms = Date.now() - t0;
+    if(ms >= minMs){ markPlaying(false); setAudioStatus("Suara jalan (" + name + ")"); return; }
+    log.push(name + ": selesai " + ms + "ms tanpa bunyi" + (lastTtsReason ? " (" + lastTtsReason + ")" : ""));
+  }
+  markPlaying(false);
+  if(my !== speakSeq) return;
+  if(SYN && jaVoices().length){
+    setAudioStatus("Suara gak bunyi, pakai suara perangkat");
+    try{ SYN.cancel(); const u = new SpeechSynthesisUtterance(text); u.lang = "ja-JP"; u.rate = rate;
+      const fem = jaVoices().find(v => FEMALE.test(v.name)) || jaVoices()[0]; if(fem) u.voice = fem; SYN.speak(u); }catch(e){}
+    return;
+  }
+  setAudioStatus("Suara gagal: " + log.join(" · "));
+  sysMsg("Suaranya gak keluar. Detail buat dikirim ke Claude: " + log.join(" · "));
+}
+
+function speak(text){
+  if(!text) return;
+  text = toJaSpeech(text);
+  const v = st.voice || "";
+  if(v.startsWith("b:") && SYN){
+    let started = false, fell = false;
+    const fallback = () => {
+      if(started || fell) return; fell = true;
+      try{ SYN.cancel(); }catch(e){}
+      if(tts){ st.voice = "c:nanami"; save(); try{ $("voice").value = st.voice; }catch(e){} claudeSpeak(text, "nanami"); }
+      else audioNote("error");
+    };
+    try{
+      SYN.cancel();
+      const u = new SpeechSynthesisUtterance(text); u.lang = "ja-JP"; u.rate = Number(st.rate) || 1;
+      const voice = jaVoices().find(x => x.name === v.slice(2)); if(voice) u.voice = voice;
+      u.onstart = () => { started = true; setAudioStatus("Suara perangkat lagi bicara"); };
+      u.onend = () => { markPlaying(false); setAudioStatus("Suara perangkat selesai. Gak kedengeran? Pilih suara Claude."); };
+      u.onerror = fallback;
+      markPlaying(true); SYN.speak(u);
+      setTimeout(() => { if(!started && !SYN.speaking) fallback(); }, 1500);
+    }catch(e){ fallback(); }
+    return;
+  }
+  claudeSpeak(text, v.startsWith("c:") ? v.slice(2) : null);
+}
+
+/* furigana: segments [{t,r}] must rebuild the reply exactly, else plain text */
+function jpNode(m){
+  const d = el("div","jp");
+  const seg = Array.isArray(m.seg) ? m.seg : null;
+  const ok = seg && seg.map(s => String(s && s.t || "")).join("").replace(/\s/g,"") === String(m.jp).replace(/\s/g,"");
+  if(!ok){ d.textContent = m.jp; return d; }
+  seg.forEach(s => {
+    const t = String(s.t || ""), r = String(s.r || "");
+    if(r && KANJI.test(t)){ const ru = el("ruby"); ru.append(document.createTextNode(t), el("rt", null, r)); d.append(ru); }
+    else d.append(document.createTextNode(t));
+  });
+  return d;
+}
+
+function noteExists(jp){ return notes.some(n => n.jp === jp); }
+function saveBtn(item){
+  const b = btn(noteExists(item.jp) ? "Tersimpan" : "Simpan", () => {
+    if(noteExists(item.jp)) return;
+    notes.unshift(Object.assign({id: Date.now() + Math.random(), at: new Date().toISOString()}, item)); saveNotes(); updateNotesBtn();
+    b.textContent = "Tersimpan"; b.disabled = true;
+  });
+  if(noteExists(item.jp)) b.disabled = true;
+  return b;
+}
+
+function aiMsg(m){
+  const w = el("div","msg ai"); if(st.showReading) w.classList.add("r"); if(st.showTr) w.classList.add("t");
+  if(st.hideText && !m.seen) w.classList.add("hid");
+  w.append(el("div","who", scName()));
+  const b = el("div","bubble"); const jn = jpNode(m); b.append(jn);
+  jn.addEventListener("click", () => { if(w.classList.contains("hid")){ w.classList.remove("hid"); m.seen = true; save(); } });
+  if(w.classList.contains("hid")) jn.title = "Tap buat lihat teks";
+  if(m.reading && !m.seg) b.append(el("div","reading", m.reading));
+  b.append(el("div","tr", m.tr || "")); w.append(b);
+  const tools = el("div","tools");
+  const rb = btn("ふりがな", () => rb.setAttribute("aria-pressed", String(w.classList.toggle("r"))));
+  rb.setAttribute("aria-pressed", String(w.classList.contains("r")));
+  const tb = btn("Arti", () => tb.setAttribute("aria-pressed", String(w.classList.toggle("t"))));
+  tb.setAttribute("aria-pressed", String(w.classList.contains("t")));
+  const xb = btn("Jelasin", () => explain(m, w, xb));
+  tools.append(btn("Dengar", () => speak(speechOf(m)), "speak"), rb, tb, xb); w.append(tools);
+  if(m.exp){ w.append(explainCard(m.exp)); xb.disabled = true; }
+  log.append(w); scroll(); return w;
+}
+function fixCard(c, original){
+  const v = String(c.verdict||"").toLowerCase();
+  const cls = v.includes("bagus") ? "good" : v.includes("natural") ? "meh" : "";
+  const f = el("div","card fix "+cls);
+  f.append(el("span","pill", v.includes("bagus") ? "Bagus" : v.includes("natural") ? "Kurang natural" : "Perlu dibenerin"));
+  if(c.natural) f.append(el("div","nat", c.natural));
+  const notesL = Array.isArray(c.notes) ? c.notes.filter(Boolean) : [];
+  if(notesL.length){ const ul = el("ul"); notesL.forEach(n => ul.append(el("li",null,String(n)))); f.append(ul); }
+  const row = el("div","row2");
+  if(c.natural) row.append(btn("Dengar", () => speak(c.natural), "speak"));
+  if(c.natural && !cls.includes("good")) row.append(saveBtn({kind:"Koreksi", jp:c.natural, sub:"Kamu: " + original, note:notesL.join(" ")}));
+  if(row.children.length) f.append(row);
+  return f;
+}
+function meMsg(m){
+  const w = el("div","msg me"); const b = el("div","bubble"); b.append(el("div","jp",m.jp)); w.append(b);
+  const tools = el("div","tools");
+  const mb = btn("Maksudku…", () => meantForm(m, w, mb));
+  tools.append(mb); w.append(tools);
+  if(m.fix) w.append(fixCard(m.fix, m.jp));
+  if(m.meant){ w.append(meantCard(m.meant)); mb.disabled = true; }
+  log.append(w); scroll(); return w;
+}
+function meantForm(m, w, mb){
+  mb.disabled = true;
+  const f = el("div","card meant");
+  const id = "meant-" + Date.now();
+  const lab = el("label","note","Sebenarnya lu mau bilang apa? Tulis dalam bahasa Indonesia."); lab.htmlFor = id;
+  const ta = el("textarea"); ta.id = id; ta.placeholder = "Contoh: gua mau bilang gak usah pakai kantong";
+  const row = el("div","row2");
+  const go = btn("Analisis", async () => {
+    const q = ta.value.trim(); if(!q){ ta.focus(); return; } if(busy) return;
+    go.disabled = true; setBusy(true); const ty = el("div","typing","Lagi dibandingin…"); f.append(ty);
+    try{ const a = await ask(meantPrompt(m, q)); m.meant = {q, a}; save(); f.replaceWith(meantCard(m.meant)); scroll(); }
+    catch(e){ ty.remove(); go.disabled = false; sysMsg(errText(e)); }
+    finally{ setBusy(false); }
+  }, "strong");
+  row.append(go, btn("Batal", () => { f.remove(); mb.disabled = false; }));
+  f.append(lab, ta, row); w.append(f); ta.focus(); scroll();
+}
+function meantPrompt(m, q){
+  return `Kamu guru kaiwa bahasa Jepang untuk pelajar Indonesia level JLPT ${st.level}.
+${scenarioText()}
+${transcript() ? "Percakapan sejauh ini (\"Kamu\" adalah lawan bicara AI):\n" + transcript() + "\n" : ""}
+Pelajar mengucapkan (bisa dari transkrip suara, jadi mungkin ada salah dengar): 「${m.jp}」
+Yang sebenarnya ingin dia sampaikan: "${q}"
+Bandingkan. Balas HANYA dengan satu objek JSON valid:
+{"sampai":"ya" atau "sebagian" atau "tidak",
+"ditangkap":"bagaimana orang Jepang akan menangkap ucapannya, dalam bahasa Indonesia, 1 kalimat",
+"seharusnya":"kalimat Jepang natural untuk maksud itu, di situasi ini, di sekitar level ${st.level}",
+"baca":"seharusnya dalam hiragana/katakana",
+"beda":["maks 3 poin bahasa Indonesia santai: bagian mana yang bikin maksudnya meleset atau kaku, kutip bagian Jepangnya"],
+"tips":"satu tips singkat biar lain kali bisa ngomong begitu"}`;
+}
+function meantCard(x){
+  const a = x.a || {}; const s = String(a.sampai||"").toLowerCase();
+  const cls = s==="ya" ? "good" : s==="sebagian" ? "meh" : "";
+  const c = el("div","card fix meant " + cls);
+  c.append(el("span","pill", s==="ya" ? "Maksudnya nyampe" : s==="sebagian" ? "Nyampe sebagian" : "Belum nyampe"));
+  c.append(el("span","note","Maksudmu: " + x.q));
+  if(a.ditangkap) c.append(el("div",null,"Orang Jepang bakal nangkep: " + a.ditangkap));
+  if(a.seharusnya){ c.append(el("div","nat", a.seharusnya)); if(a.baca && a.baca!==a.seharusnya) c.append(el("span","note", String(a.baca))); }
+  const beda = Array.isArray(a.beda) ? a.beda.filter(Boolean) : [];
+  if(beda.length){ const ul = el("ul"); beda.forEach(t => ul.append(el("li",null,String(t)))); c.append(ul); }
+  if(a.tips) c.append(el("div","note","Tips: " + a.tips));
+  if(a.seharusnya){ const row = el("div","row2");
+    row.append(btn("Dengar", () => speak(String(a.seharusnya)), "speak"), saveBtn({kind:"Maksudku", jp:String(a.seharusnya), sub:"Maksud: " + x.q, note:beda.join(" ")}));
+    c.append(row); }
+  return c;
+}
+function explainCard(x){
+  const c = el("div","card explain");
+  const vocab = Array.isArray(x.kosakata) ? x.kosakata : [], gram = Array.isArray(x.grammar) ? x.grammar : [];
+  if(vocab.length){ c.append(el("h4",null,"Kosakata")); const dl = el("dl");
+    vocab.forEach(v => { const dt = el("dt",null, `${v.kata||""}${v.baca ? "（"+v.baca+"）" : ""}`); const dd = el("dd",null, String(v.arti||"")); dl.append(dt, dd); });
+    c.append(dl); }
+  if(gram.length){ c.append(el("h4",null,"Grammar")); const ul = el("ul"); gram.forEach(g => ul.append(el("li",null, `${g.pola||""}: ${g.arti||""}`))); c.append(ul); }
+  if(x.catatan) c.append(el("div","note", String(x.catatan)));
+  if(vocab.length){ const row = el("div","row2"); vocab.slice(0,6).forEach(v => { if(v.kata) row.append(saveBtn({kind:"Kosakata", jp:String(v.kata), sub:String(v.baca||""), note:String(v.arti||"")})); const last = row.lastChild; if(last) last.textContent = (noteExists(String(v.kata)) ? "Tersimpan: " : "Simpan ") + v.kata; }); c.append(row); }
+  return c;
+}
+function teacherCard(m){
+  const c = el("div","card teacher");
+  c.append(el("span","q","Kamu nanya: " + m.q), el("div",null, String(m.a.jawab||"")));
+  const ex = Array.isArray(m.a.contoh) ? m.a.contoh : [];
+  ex.forEach(e => {
+    const box = el("div"); box.append(el("div","ex", String(e.jp||"")));
+    if(e.baca) box.append(el("div","note", String(e.baca)));
+    if(e.arti) box.append(el("div","note", String(e.arti)));
+    const row = el("div","row2"); row.append(btn("Dengar", () => speak(String(e.jp||"")), "speak"));
+    if(e.jp) row.append(saveBtn({kind:"Ungkapan", jp:String(e.jp), sub:String(e.baca||""), note:String(e.arti||"")}));
+    box.append(row); c.append(box);
+  });
+  log.append(c); scroll(); return c;
+}
+function sysMsg(t, retry){
+  const s = el("div","sys"); s.append(el("span",null,t));
+  if(retry) s.append(btn("Coba lagi", () => { s.remove(); retry(); }));
+  log.append(s); scroll(); return s;
+}
+function report(r){
+  const box = el("section","report");
+  box.append(el("h2",null,"Hasil latihan"));
+  if(r.ringkasan) box.append(el("p",null,String(r.ringkasan)));
+  const sk = r.skor && typeof r.skor==="object" ? r.skor : null;
+  if(sk){ const g = el("div","scores");
+    [["grammar","Grammar"],["natural","Kealamian"],["kosakata","Kosakata"],["kelancaran","Kelancaran"]].forEach(([k,l]) => {
+      const n = Math.max(0, Math.min(5, Number(sk[k])||0)); const bar = el("div","bar"); const fill = el("span"); fill.style.width = (n*20)+"%"; bar.append(fill);
+      g.append(el("span",null,l), bar, el("b",null, n + "/5")); });
+    box.append(g); }
+  const sec = (title, items, fn) => { if(!Array.isArray(items) || !items.length) return; box.append(el("h3",null,title)); const ul = el("ul"); items.forEach(i => ul.append(fn(i))); box.append(ul); };
+  sec("Yang udah bagus", r.bagus, i => el("li",null,String(i)));
+  sec("Yang bisa dibenerin", r.perbaikan, i => { const li = el("li","pair"); li.append(el("s",null,String(i.kamu||"")), el("span","better",String(i.lebih_baik||"")), el("span","note",String(i.kenapa||"")));
+    if(i.lebih_baik){ const row = el("div","row2"); row.append(saveBtn({kind:"Koreksi", jp:String(i.lebih_baik), sub:"Kamu: " + (i.kamu||""), note:String(i.kenapa||"")})); li.append(row); } return li; });
+  sec("Kosakata buat diingat", r.kosakata, i => { const li = el("li"); li.append(el("span",null, `${i.kata||""}（${i.baca||""}）: ${i.arti||""} `));
+    if(i.kata) li.append(saveBtn({kind:"Kosakata", jp:String(i.kata), sub:String(i.baca||""), note:String(i.arti||"")})); return li; });
+  log.append(box); scroll();
+}
+
+function renderMissions(){
+  const box = $("missions"); const ms = missions();
+  box.textContent = "";
+  if(!st.started || !ms.length){ box.hidden = true; return; }
+  box.hidden = false; box.append(el("span","lbl","Misi"));
+  ms.forEach((t,i) => { const d = el("span","mi" + (st.done.includes(i) ? " done" : "")); d.append(el("i"), el("span",null,t)); box.append(d); });
+}
+function renderAll(){
+  log.textContent = "";
+  if(!st.history.length) return;
+  log.append(el("div","tag", "Situasi: " + scTitle()));
+  st.history.forEach(m => {
+    if(m.role==="ai") aiMsg(m); else if(m.role==="me") meMsg(m);
+    else if(m.role==="teacher") teacherCard(m); else if(m.role==="report") report(m.data);
+  });
+}
+
+/* prompts */
+function scenarioText(){
+  const s = SC[st.sc] || SC.custom;
+  const desc = st.sc==="custom" ? (st.custom.trim() || "Percakapan bebas.") : s.desc;
+  return `Peranmu: ${s.role}.\nSituasi: ${desc}`;
+}
+function transcript(){
+  return st.history.filter(m => m.role==="ai" || m.role==="me").slice(-24)
+    .map(m => (m.role==="ai" ? "Kamu: " : "Pelajar: ") + m.jp).join("\n");
+}
+const STYLE_EN = {auto:"Match the situation: polite です・ます / work keigo for staff and officials, casual plain form for friends.",polite:"Always polite です・ます form.",casual:"Casual plain form (タメ口)."};
+function jpRatio(s){
+  const t = String(s || "").replace(/[\s\d.,!?、。！？「」『』（）()〜ー…・:：\-]/g, "");
+  if(!t) return 0;
+  const jp = (t.match(/[぀-ヿ㐀-䶿一-鿿々]/g) || []).length;
+  return jp / t.length;
+}
+function isJP(s){ return jpRatio(s) >= 0.6; }
+function turnPrompt(userText, strict){
+  const wantFix = st.mode==="turn" && userText;
+  const ms = missions();
+  const s = SC[st.sc] || SC.custom;
+  const desc = st.sc==="custom" ? (st.custom.trim() || "Free conversation.") : s.desc;
+  const conv = st.history.filter(m => m.role==="ai" || m.role==="me").slice(-24)
+    .map(m => (m.role==="ai" ? "YOU (" + s.name + "): " : "LEARNER: ") + m.jp).join("\n");
+  const fixSpec = wantFix
+    ? `{"verdict": "bagus" | "kurang natural" | "salah",
+     "natural": "<JAPANESE: what a native speaker would actually say here with the learner's meaning; identical to the learner's line if it is already natural>",
+     "notes": ["<INDONESIAN, casual, max 3 short notes. Quote the Japanese part you discuss. Say whether it is a grammar mistake or correct-but-stiff. If the learner wrote Indonesian/English, teach how to say it in Japanese.>"]}`
+    : `null`;
+  return `You are a Japanese conversation (会話) practice partner inside a roleplay app for an Indonesian learner of Japanese.
+
+ROLE: ${s.role}
+SITUATION (described in Indonesian): ${desc}
+LEARNER LEVEL: JLPT ${st.level}. Keep grammar and vocabulary around this level; when in doubt choose the most common everyday word.
+SPEECH STYLE: ${STYLE_EN[st.style]}
+
+LANGUAGE RULE (most important): every line you speak in the roleplay ("reply") MUST be written in natural Japanese (kana and kanji). Never write the reply in Indonesian, English or romaji, even if the learner writes in Indonesian or English. Indonesian is used ONLY in the fields "translation", "notes", "arti" and "kapan". Inside "reply" never use Latin letters: write loanwords and names in katakana (オーケー, ワイファイ, ミーアヤム).
+
+HOW TO TALK:
+- Sound like a real Japanese person in this situation, not a textbook. Use あいづち (へえ、そうなんだ、なるほど、あー), light fillers (えっと、あ、そうそう) and spoken forms (〜てる、〜ちゃう、〜じゃん、〜んだ) when the style is casual. Staff and officials use natural work keigo (かしこまりました、少々お待ちください、〜でよろしいですか).
+- First react to what the learner just said (comment or follow-up), then move the situation forward. Do not ask again what was already answered.
+- Vary length: sometimes just a short reaction plus one question; at most 3 short sentences. Do not interrogate; as a friend or coworker, share a little about yourself too.
+- If the learner's answer is confusing, too short or off, react like a patient Japanese person: ask again more simply or offer choices (例えば〜とか？).
+- Stay in character. No explanations inside the reply.
+${ms.length ? "\nLEARNER'S MISSIONS (numbered from 0, written in Indonesian):\n" + ms.map((t,i) => i + ". " + t).join("\n") + "\nSteer the conversation so these missions get a chance to happen.\n" : ""}
+${conv ? "CONVERSATION SO FAR:\n" + conv : "The conversation has not started. Open it in character with a natural first line."}
+${strict ? "\nWARNING: your previous answer used Indonesian or English in \"reply\". Rewrite it: \"reply\" must be 100% Japanese.\n" : ""}
+Answer with ONE valid JSON object only, no other text:
+{"correction": ${fixSpec},
+"reply": "<JAPANESE ONLY: your next line in the roleplay>",
+"segments": [{"t": "<piece of reply>", "r": "<hiragana reading if the piece contains kanji, else empty string>"}],
+"translation": "<INDONESIAN casual translation of reply>",
+"bantuan": [exactly 3 things the LEARNER could say next in reply to you: 1) the simplest short one, 2) the most natural one, 3) a different direction (decline, ask back, or ask you to repeat). Each item: {"jp": "<JAPANESE>", "baca": "<all hiragana/katakana>", "arti": "<INDONESIAN meaning>", "kapan": "<INDONESIAN label, 2-4 words, e.g. paling simpel / paling natural / kalau mau nolak>"}]${ms.length ? `,
+"misi_selesai": [<numbers of the missions the learner has accomplished anywhere in the conversation>]` : ""}}
+Segments rule: concatenating every "t" must give exactly the reply. Split finely around words that contain kanji, e.g. {"t":"温","r":"あたた"},{"t":"めますか？","r":""}.`;
+}
+function explainPrompt(m){
+  return `Kamu guru bahasa Jepang untuk pelajar Indonesia level JLPT ${st.level}.
+Jelaskan kalimat ini secara singkat: 「${m.jp}」
+Balas HANYA dengan satu objek JSON valid:
+{"kosakata":[{"kata":"kata dari kalimat (bentuk kamus)","baca":"hiragana","arti":"arti bahasa Indonesia"}],
+"grammar":[{"pola":"pola grammar yang dipakai","arti":"penjelasan singkat bahasa Indonesia santai"}],
+"catatan":"opsional: nuansa sopan/santai atau kapan dipakai, satu kalimat"}
+Maksimal 6 kosakata (lewati partikel dan kata yang sangat dasar) dan 3 grammar.`;
+}
+function teacherPrompt(q){
+  return `Kamu guru bahasa Jepang untuk pelajar Indonesia level JLPT ${st.level}. Pelajar sedang latihan kaiwa dengan situasi berikut:
+${scenarioText()}
+${transcript() ? "Percakapan sejauh ini:\n" + transcript() + "\n" : ""}
+Pelajar keluar sebentar dari roleplay dan bertanya: "${q}"
+Jawab singkat dan praktis dalam bahasa Indonesia santai. Kalau pertanyaannya soal cara bilang sesuatu, kasih 1–3 contoh kalimat Jepang yang cocok dipakai di situasi ini.
+Balas HANYA dengan satu objek JSON valid:
+{"jawab":"jawaban bahasa Indonesia, maks 4 kalimat","contoh":[{"jp":"kalimat Jepang","baca":"hiragana","arti":"arti"}]}`;
+}
+function reportPrompt(){
+  return `Kamu adalah guru bahasa Jepang yang menilai latihan kaiwa pelajar Indonesia level JLPT ${st.level}.
+${scenarioText()}
+Transkrip ("Kamu" adalah lawan bicara AI, "Pelajar" adalah murid):
+${transcript()}
+
+Nilai hanya kalimat Pelajar, dibandingkan dengan target level ${st.level}. Balas HANYA dengan satu objek JSON valid tanpa teks lain:
+{"ringkasan":"2-3 kalimat penilaian umum dalam bahasa Indonesia santai",
+"skor":{"grammar":1-5,"natural":1-5,"kosakata":1-5,"kelancaran":1-5},
+"bagus":["maks 3 hal yang sudah bagus"],
+"perbaikan":[{"kamu":"kalimat asli pelajar","lebih_baik":"versi natural, WAJIB dalam bahasa Jepang (kana/kanji)","kenapa":"penjelasan singkat bahasa Indonesia"}],
+"kosakata":[{"kata":"kata/ungkapan berguna dari situasi ini","baca":"hiragana","arti":"arti bahasa Indonesia"}]}
+Maksimal 5 perbaikan dan 6 kosakata.`;
+}
+
+async function ask(prompt){
+  await sampleP;
+  if(!sample) throw {code:"unavailable"};
+  try{
+    const v = await sample.json(prompt, {modelTier:"default", cache:false});
+    if(v && typeof v==="object") return v;
+    throw {code:"parse"};
+  }catch(e){
+    if(e && (e.code==="not_granted" || e.code==="rate_limited" || e.code==="unavailable")) throw e;
+    const r = await sample(prompt, {modelTier:"default", cache:false});
+    const t = String(r && r.text || ""); const a = t.indexOf("{"), b = t.lastIndexOf("}");
+    if(a<0 || b<=a) throw {code:"parse"};
+    return JSON.parse(t.slice(a, b+1));
+  }
+}
+function errText(e){
+  const c = e && e.code;
+  if(c==="unavailable") return "AI belum bisa dipakai di tampilan ini. Coba buka halaman ini langsung di claude.ai.";
+  if(c==="not_granted") return "Izin untuk memakai Claude belum diberikan, jadi AI tidak bisa membalas.";
+  if(c==="rate_limited") return "Lagi kebanyakan permintaan. Tunggu sebentar, lalu coba lagi.";
+  return "Balasan AI gagal dibaca.";
+}
+
+function lastPairIndex(){
+  for(let i = st.history.length - 1; i >= 0; i--){ if(st.history[i].role==="me") return i; if(st.history[i].role==="report") return -1; }
+  return -1;
+}
+function setBusy(b){
+  busy = b;
+  sendBtn.disabled = b || !st.started; input.disabled = !st.started;
+  if(typeof syncStartedUI === "function") syncStartedUI();
+  endBtn.disabled = b || !st.history.some(m => m.role==="me");
+  hintBtn.disabled = b || !(st.hint && st.hint.length);
+  askBtn.disabled = b || !st.started;
+  $("convBtn").disabled = b || !st.started;
+  $("talkBtn").disabled = (b && !listening) || !st.started;
+  undoBtn.disabled = b || lastPairIndex() < 0;
+  $("startBtn").disabled = b;
+}
+function normHints(h){
+  if(!h) return null;
+  if(Array.isArray(h.bantuan)) {
+    const a = h.bantuan.filter(o => o && o.jp && jpRatio(o.jp) >= 0.5).slice(0,3).map(o => ({jp:String(o.jp), baca:String(o.baca||""), arti:String(o.arti||""), kapan:String(o.kapan||"")}));
+    return a.length ? a : null;
+  }
+  if(Array.isArray(h)) return h;
+  if(h.hint) return [{jp:String(h.hint), baca:"", arti:String(h.hint_arti||""), kapan:""}];
+  if(h.jp) return [{jp:String(h.jp), baca:String(h.baca||""), arti:String(h.arti||h.tr||""), kapan:""}];
+  return null;
+}
+function renderHints(title){
+  const bar = $("hintbar"); bar.textContent = "";
+  const hs = st.hint || [];
+  if(!hs.length) return;
+  bar.append(el("span","lbl", title || "Kamu bisa jawab begini"));
+  hs.forEach(o => {
+    const d = el("div","opt");
+    if(o.kapan) d.append(el("span","o-s", o.kapan));
+    d.append(el("span","o-jp", o.jp));
+    if(o.baca && o.baca !== o.jp) d.append(el("span","o-s", o.baca));
+    if(o.arti) d.append(el("span","o-s", o.arti));
+    const row = el("div","row2");
+    row.append(btn("Pakai", () => { input.value = o.jp; autosize(); input.focus(); bar.hidden = true; hintBtn.setAttribute("aria-pressed","false"); }),
+               btn("Dengar", () => speak(o.jp), "speak"));
+    d.append(row); bar.append(d);
+  });
+}
+function setHint(h){
+  st.hint = normHints(h);
+  renderHints();
+  $("hintbar").hidden = true; hintBtn.setAttribute("aria-pressed","false");
+}
+function convPrompt(text){
+  return `Kamu membantu pelajar Indonesia level JLPT ${st.level} yang sedang latihan kaiwa dalam situasi ini:
+${scenarioText()}
+Gaya bahasa: ${STYLE[st.style]}
+${transcript() ? "Percakapan sejauh ini:\n" + transcript() + "\n" : ""}
+Pelajar ingin mengatakan ini (dalam bahasa Indonesia, Inggris, atau campuran): "${text}"
+Tulis apa yang akan diucapkan orang Jepang secara natural untuk maksud itu, sebagai giliran pelajar berikutnya, di sekitar level ${st.level}.
+Balas HANYA dengan satu objek JSON valid:
+{"jp":"kalimat Jepang","baca":"seluruhnya hiragana/katakana","arti":"arti balik dalam bahasa Indonesia","kapan":"catatan 2-6 kata, mis. sopan, cocok ke staf"}
+Field "jp" WAJIB ditulis dalam bahasa Jepang (kana/kanji), bukan bahasa Indonesia atau romaji.`;
+}
+async function convert(){
+  const text = input.value.trim();
+  if(!text){ input.placeholder = "Tulis dulu maksudmu dalam bahasa Indonesia, lalu tekan Indo → Jepang"; input.focus(); return; }
+  if(busy) return; setBusy(true);
+  const ty = typing("Lagi dijepangin…");
+  try{
+    const r = await ask(convPrompt(text)); ty.remove();
+    const o = normHints(r);
+    if(!o) throw {code:"parse"};
+    st.hint = o; save();
+    renderHints("Bahasa Jepangnya: " + text.slice(0,40));
+    input.value = o[0].jp; autosize();
+    $("hintbar").hidden = false; hintBtn.setAttribute("aria-pressed","true");
+    input.focus();
+  }catch(e){ ty.remove(); sysMsg(errText(e), convert); }
+  finally{ setBusy(false); }
+}
+function setAsking(on){
+  asking = on; askBtn.setAttribute("aria-pressed", String(on));
+  $("composer").classList.toggle("asking", on);
+  input.placeholder = on ? "Tanya apa aja ke guru, boleh pakai bahasa Indonesia" : (st.started ? "Jawab pakai bahasa Jepang. Bingung? Tekan Bantu jawab" : "Tekan Mulai dulu, lalu jawab dalam bahasa Jepang");
+}
+function typing(t){ const d = el("div","typing", t); log.append(d); scroll(); return d; }
+
+async function aiTurn(userText, meNode, meRec){
+  const ty = typing(scName() + " sedang mengetik…");
+  setBusy(true);
+  try{
+    let d = await ask(turnPrompt(userText));
+    if(!(d && isJP(d.reply))){
+      try{ const d2 = await ask(turnPrompt(userText, true)); if(d2 && isJP(d2.reply)) d = d2; }catch(e){}
+    }
+    ty.remove();
+    if(meRec && d.correction && typeof d.correction==="object"){
+      meRec.fix = {verdict:String(d.correction.verdict||""), natural:String(d.correction.natural||""), notes:Array.isArray(d.correction.notes)?d.correction.notes.map(String):[]};
+      meNode.append(fixCard(meRec.fix, meRec.jp));
+    }
+    const seg = Array.isArray(d.segments) ? d.segments.map(s => ({t:String(s && s.t || ""), r:String(s && s.r || "")})) : null;
+    const m = {role:"ai", jp:String(d.reply||"…"), seg, tr:String(d.translation||"")};
+    st.history.push(m); aiMsg(m); setHint(d);
+    if(Array.isArray(d.misi_selesai)){
+      const before = st.done.length, n = missions().length;
+      d.misi_selesai.map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < n && !st.done.includes(i)).forEach(i => st.done.push(i));
+      renderMissions();
+      if(n && st.done.length === n && before < n) log.append(el("div","tag win","Semua misi selesai. Tekan \"Selesai & nilai\" kalau udah cukup."));
+    }
+    save();
+    if(st.autoSpeak || st.voiceMode || st.hideText) speak(speechOf(m));
+  }catch(e){
+    ty.remove();
+    if(meRec){ st.history.pop(); meNode.remove(); input.value = userText; autosize(); save(); sysMsg(errText(e) + " Pesanmu dikembalikan ke kotak ketik."); }
+    else sysMsg(errText(e), () => aiTurn("", null, null));
+  }finally{ setBusy(false); }
+}
+
+async function start(){
+  readSettings();
+  if(st.sc==="custom" && !st.custom.trim()){ $("customSc").focus(); return; }
+  st.history = []; st.hint = null; st.started = true; st.done = []; save();
+  renderAll(); log.append(el("div","tag", "Situasi: " + scTitle()));
+  updateSub(); toggleSetup(false); renderMissions(); setAsking(false); setHint(null);
+  await aiTurn("", null, null);
+  input.focus();
+}
+async function send(){
+  const text = input.value.trim(); if(!text || busy || !st.started) return;
+  input.value = ""; autosize();
+  if(dict){ try{ await dict.stop(); }catch(e){} }
+  if(asking){ return askTeacher(text); }
+  const rec = {role:"me", jp:text}; st.history.push(rec); save();
+  const node = meMsg(rec);
+  await aiTurn(text, node, rec);
+}
+async function askTeacher(q){
+  setAsking(false); setBusy(true);
+  const ty = typing("Guru lagi mikir…");
+  try{ const a = await ask(teacherPrompt(q)); ty.remove(); const m = {role:"teacher", q, a}; st.history.push(m); teacherCard(m); save(); }
+  catch(e){ ty.remove(); input.value = q; setAsking(true); sysMsg(errText(e) + " Pertanyaanmu dikembalikan ke kotak ketik."); }
+  finally{ setBusy(false); }
+}
+async function explain(m, node, b){
+  if(busy) return; b.disabled = true; setBusy(true);
+  const ty = el("div","typing","Lagi dijelasin…"); node.append(ty); scroll();
+  try{ const x = await ask(explainPrompt(m)); ty.remove(); m.exp = x; node.append(explainCard(x)); save(); scroll(); }
+  catch(e){ ty.remove(); b.disabled = false; sysMsg(errText(e), () => explain(m, node, b)); }
+  finally{ setBusy(false); }
+}
+async function finish(){
+  if(busy) return; setBusy(true);
+  const ty = typing("Lagi menilai percakapan kamu…");
+  try{ const r = await ask(reportPrompt()); ty.remove(); st.history.push({role:"report", data:r}); report(r); save(); }
+  catch(e){ ty.remove(); sysMsg(errText(e), finish); }
+  finally{ setBusy(false); }
+}
+function undo(){
+  const i = lastPairIndex(); if(i < 0 || busy) return;
+  const text = st.history[i].jp;
+  st.history = st.history.slice(0, i);
+  const prevAi = [...st.history].reverse().find(m => m.role==="ai");
+  st.hint = null; save(); renderAll(); renderHints(); $("hintbar").hidden = true;
+  input.value = text; autosize(); input.focus(); setBusy(false);
+}
+
+function readSettings(){
+  st.level = $("level").value; st.style = $("style").value; st.mode = $("mode").value; st.rate = $("rate").value;
+  if($("voice").value) st.voice = $("voice").value;
+  st.showReading = $("showReading").checked; st.showTr = $("showTr").checked; st.autoSpeak = $("autoSpeak").checked; st.custom = $("customSc").value;
+  st.voiceMode = $("voiceMode").checked; st.hideText = $("hideText").checked;
+}
+function applySettings(){
+  $("level").value = st.level; $("style").value = st.style; $("mode").value = st.mode; $("rate").value = st.rate;
+  $("showReading").checked = st.showReading; $("showTr").checked = st.showTr; $("autoSpeak").checked = !!st.autoSpeak; $("customSc").value = st.custom || "";
+  $("voiceMode").checked = !!st.voiceMode; $("hideText").checked = !!st.hideText;
+  document.querySelectorAll(".sc").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id===st.sc)));
+  $("customWrap").hidden = st.sc!=="custom";
+  syncSegs();
+}
+function updateSub(){
+  $("sub").textContent = st.started ? `${scTitle()} · ${st.level} · koreksi ${st.mode==="turn"?"tiap kalimat":"di akhir"}` : "kaiwa · roleplay · koreksi";
+}
+let view = "setup", lastMain = "setup";
+function go(v){
+  if(v === "chat" && !st.started) v = "setup";
+  view = v;
+  if(v === "setup" || v === "chat") lastMain = v;
+  const main = (v === "setup" || v === "chat") ? v : lastMain;
+  $("setup").hidden = main !== "setup"; document.body.classList.toggle("setup-open", main === "setup");
+  $("notes").hidden = v !== "notes"; $("settings").hidden = v !== "settings";
+  if(v === "notes") renderNotes();
+  document.querySelectorAll(".tab").forEach(t => {
+    if(t.dataset.view === v) t.setAttribute("aria-current","page"); else t.removeAttribute("aria-current");
+    if(t.dataset.view === "chat") t.disabled = !st.started;
+  });
+  $("gearBtn").setAttribute("aria-pressed", String(v === "settings"));
+}
+function toggleSetup(open){ go(open ? "setup" : "chat"); }
+function updateSummary(){
+  const vo = $("voice").selectedOptions[0];
+  const rate = {"1":"normal","0.85":"agak pelan","0.7":"pelan"}[st.rate] || st.rate;
+  $("sumText").innerHTML = "";
+  $("sumText").append("Level ", el("b","",st.level), " · suara ", el("b","",(vo ? vo.textContent : "-").replace(/\s*\(.*\)\s*$/,"")), " · ", el("b","",rate));
+}
+function syncSegs(){
+  document.querySelectorAll(".seg").forEach(seg => {
+    const sel = $(seg.dataset.for);
+    seg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === sel.value)));
+  });
+}
+document.querySelectorAll(".seg").forEach(seg => seg.addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b) return;
+  const sel = $(seg.dataset.for); sel.value = b.dataset.v; sel.dispatchEvent(new Event("change")); syncSegs();
+}));
+function autosize(){ input.style.height = "auto"; input.style.height = Math.min(input.scrollHeight, 140) + "px"; }
+
+function updateNotesBtn(){ const b = $("notesBadge"); b.hidden = !notes.length; b.textContent = notes.length > 99 ? "99+" : String(notes.length); }
+function renderNotes(){
+  const list = $("nlist"); list.textContent = "";
+  if(!notes.length){ list.append(el("p","empty","Belum ada catatan. Tekan \"Simpan\" di koreksi, penjelasan, atau hasil latihan.")); return; }
+  notes.forEach(n => {
+    const it = el("div","nitem");
+    it.append(el("span","k", n.kind || "Catatan"), el("span","j", n.jp));
+    if(n.sub) it.append(el("span","s", n.sub));
+    if(n.note) it.append(el("span","n", n.note));
+    it.append(btn("Hapus", () => { notes = notes.filter(x => x.id !== n.id); saveNotes(); updateNotesBtn(); renderNotes(); }));
+    list.append(it);
+  });
+}
+$("closeNotes").onclick = () => go(lastMain);
+$("closeSettings").onclick = () => go(lastMain);
+$("gearBtn").onclick = () => go(view === "settings" ? lastMain : "settings");
+$("sumEdit").onclick = () => go("settings");
+document.querySelector(".tabbar").addEventListener("click", e => { const t = e.target.closest(".tab"); if(t && !t.disabled) go(t.dataset.view); });
+document.addEventListener("keydown", e => { if(e.key === "Escape" && (view === "notes" || view === "settings")) go(lastMain); });
+$("copyNotes").onclick = () => {
+  const text = notes.map(n => [n.jp, n.sub, n.note].filter(Boolean).join(" | ")).join("\n");
+  const b = $("copyNotes");
+  navigator.clipboard.writeText(text).then(() => { b.textContent = "Tersalin"; setTimeout(() => b.textContent = "Salin semua", 1500); })
+    .catch(() => { b.textContent = "Gagal menyalin"; setTimeout(() => b.textContent = "Salin semua", 1500); });
+};
+
+$("scGrid").addEventListener("click", e => {
+  const b = e.target.closest(".sc"); if(!b) return;
+  st.sc = b.dataset.id; applySettings(); if(st.sc==="custom") $("customSc").focus();
+});
+$("startBtn").onclick = start;
+sendBtn.onclick = send;
+endBtn.onclick = finish;
+undoBtn.onclick = undo;
+askBtn.onclick = () => { setAsking(!asking); input.focus(); };
+hintBtn.onclick = () => { const h = $("hintbar"); h.hidden = !h.hidden; hintBtn.setAttribute("aria-pressed", String(!h.hidden)); };
+input.addEventListener("input", autosize);
+input.addEventListener("keydown", e => { if(e.key==="Enter" && (e.ctrlKey || e.metaKey) && !e.isComposing){ e.preventDefault(); send(); } });
+$("convBtn").onclick = convert;
+function armed(b, label, fn){
+  if(b.dataset.armed){ delete b.dataset.armed; b.textContent = label; fn(); return; }
+  b.dataset.armed = "1"; b.textContent = "Yakin? Tap lagi";
+  setTimeout(() => { if(b.dataset.armed){ delete b.dataset.armed; b.textContent = label; } }, 3000);
+}
+$("restartTop").onclick = () => armed($("restartTop"), "Ulang", () => { if(!busy) start(); });
+$("exitBtn").onclick = () => armed($("exitBtn"), "Keluar ke awal", () => {
+  if(busy) return;
+  stopAudio(); st.history = []; st.hint = null; st.started = false; st.done = []; save();
+  log.innerHTML = EXAMPLE_HTML; renderMissions(); renderHints(); $("hintbar").hidden = true;
+  updateSub(); setAsking(false); toggleSetup(true); setBusy(false);
+});
+function syncStartedUI(){
+  $("restartTop").hidden = !st.started; $("exitBtn").hidden = !st.started;
+  $("startBtn").textContent = st.started ? "Mulai ulang situasi ini →" : "Mulai ngobrol →";
+}
+$("tryVoice").onclick = () => speak("こんにちは。今日もいっしょに練習しましょう。");
+let dictLangOk = true;
+function startDict(){
+  const fail = e => {
+    const c = e && e.code;
+    if(c === "not_granted"){ dict = null; document.body.classList.remove("has-mic"); applyVoiceMode(); return; }
+    if(dictLangOk && c !== "dismissed"){ dictLangOk = false; sysMsg("Mic belum mulai. Tap tombol mic sekali lagi."); }
+  };
+  try{
+    const p = dictLangOk ? dict.start({language:"ja-JP"}) : dict.start();
+    if(p && p.catch) p.catch(fail);
+  }catch(e){ fail(e); }
+}
+function afterDictation(){
+  const v = input.value.trim(); if(!v) return;
+  if(!asking && jpRatio(v) < 0.3) showRepair(v); else send();
+}
+function showRepair(v){
+  const bar = $("hintbar"); bar.textContent = "";
+  bar.append(el("span","lbl","Mic nangkepnya bukan bahasa Jepang"), el("span","o-jp", "“" + v + "”"),
+    el("span","o-s","Dikte nebak bahasanya sendiri, jadi omongan Jepang kadang ditulis pakai huruf Latin. AI bisa nebak kalimat Jepang yang lu ucapin dari bunyinya."));
+  const row = el("div","row2");
+  row.append(btn("Tebak versi Jepangnya", () => repairJP(v), "strong"), btn("Kirim apa adanya", () => { bar.hidden = true; send(); }), btn("Ngomong ulang", () => { bar.hidden = true; input.value = ""; autosize(); }));
+  bar.append(row); bar.hidden = false; hintBtn.setAttribute("aria-pressed","true");
+}
+async function repairJP(v){
+  if(busy) return; setBusy(true);
+  const ty = typing("Lagi nebak kalimat Jepangnya…");
+  const s = SC[st.sc] || SC.custom;
+  const conv = transcript();
+  const prompt = `A speech recognizer guessed the wrong language and wrote a learner's SPOKEN JAPANESE as Latin-letter text: "${v}"
+The learner (JLPT ${st.level}, Indonesian) is in this roleplay: ${s.role}. ${st.sc==="custom" ? st.custom : s.desc}
+${conv ? "Conversation so far:\n" + conv + "\n" : ""}
+Reconstruct, from how the text SOUNDS when read aloud, the Japanese sentence the learner most likely said as their next line. Example: "Yeah, Sonoma Mata Buras" could be 「ええ、そのままでいいです」 or similar.
+Answer with ONE valid JSON object only:
+{"bantuan":[3 candidates, most likely first, each {"jp":"<JAPANESE>","baca":"<all hiragana>","arti":"<Indonesian meaning>","kapan":"<Indonesian, e.g. paling mungkin / alternatif>"}]}`;
+  try{
+    const r = await ask(prompt); ty.remove();
+    const o = normHints(r); if(!o) throw {code:"parse"};
+    st.hint = o; save(); renderHints("Mungkin maksudmu (tap Pakai, cek, lalu kirim):");
+    $("hintbar").hidden = false; hintBtn.setAttribute("aria-pressed","true");
+  }catch(e){ ty.remove(); sysMsg(errText(e), () => repairJP(v)); }
+  finally{ setBusy(false); }
+}
+$("talkBtn").addEventListener("click", () => {
+  if(!dict) return;
+  if(listening){ pendingSend = true; dict.stop().catch(() => {}); return; }
+  if(busy || !st.started) return;
+  stopAudio();
+  input.value = ""; autosize();
+  startDict();
+});
+["level","style","mode","rate","voice","showReading","showTr","autoSpeak","voiceMode","hideText"].forEach(id => $(id).addEventListener("change", () => {
+  readSettings(); save(); applyVoiceMode(); updateSummary();
+  if(id==="showReading" || id==="showTr") document.querySelectorAll(".msg.ai").forEach(m => {
+    m.classList.toggle(id==="showReading" ? "r" : "t", $(id).checked);
+    const label = id==="showReading" ? "ふりがな" : "Arti";
+    m.querySelectorAll(".tools .chip").forEach(c => { if(c.textContent===label) c.setAttribute("aria-pressed", String($(id).checked)); });
+  });
+  if(st.started) updateSub();
+}));
+$("micBtn").addEventListener("click", () => {
+  if(!dict) return;
+  if($("micBtn").classList.contains("on")){ micCheck = true; dict.stop().catch(()=>{}); return; }
+  startDict();
+});
+
+load(); applySettings(); updateNotesBtn(); fillVoices(); applyVoiceMode(); updateSummary();
+if(!["1","0.85","0.7"].includes(st.rate)){ st.rate = "0.85"; $("rate").value = st.rate; }
+st.hint = normHints(st.hint);
+if(st.started && st.history.length){
+  renderAll(); updateSub(); toggleSetup(false); renderMissions(); setAsking(false); renderHints();
+} else { toggleSetup(true); }
+setBusy(false);
+</script>
+</body>
+</html>
